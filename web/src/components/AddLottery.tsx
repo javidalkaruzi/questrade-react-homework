@@ -7,7 +7,7 @@ import { Snackbar, TextField } from '@mui/material';
 import { Button } from '@mui/material';
 import {  useFormik } from 'formik';
 import * as Yup from 'yup';
-import addLottery from '../addLottery';
+import {addLottery} from '../lotteryApi';
 import { useState } from 'react';
 
 const LotterySchema = Yup.object().shape({
@@ -15,7 +15,7 @@ const LotterySchema = Yup.object().shape({
     prize: Yup.string().required('Prize is required').min(4, 'prize must be at least 4 characters'),
 });
 
-export default function AddLottery({ open, handleOpen }: { open: boolean, handleOpen: () => void }) {
+export default function AddLottery({ open, handleOpen, onAdded }: { open: boolean; handleOpen: () => void; onAdded?: () => void }) {
     const [showMessage, setShowMessage] = useState(false);
     const currentForm = useFormik({
         validationSchema: LotterySchema,
@@ -30,10 +30,10 @@ export default function AddLottery({ open, handleOpen }: { open: boolean, handle
                 handleOpen();
                 setShowMessage(true);
                 currentForm.resetForm();
+                onAdded?.();
             }).catch((error) => {
                 console.error(error);
                 currentForm.setSubmitting(false);
-                //toast.error('Failed to add lottery');   
             });
         },
     });
@@ -66,7 +66,7 @@ export default function AddLottery({ open, handleOpen }: { open: boolean, handle
                                 helperText={currentForm.touched.prize && currentForm.errors.prize} />
                         </Box>
                     </DialogContent>
-                    <DialogActions sx={{ justifyContent: 'flex-start' }}>
+                    <DialogActions sx={{ justifyContent: 'flex-start', padding: "16px 24px" }}>
                         <Button 
                             type="submit" 
                             variant='contained'
